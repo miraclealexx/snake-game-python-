@@ -1,0 +1,99 @@
+import turtle, random, time
+
+# Screen
+s = turtle.Screen()
+s.title("Snake")
+s.bgcolor("black")
+s.setup(600, 600)
+s.tracer(0)
+
+# Head
+head = turtle.Turtle("square")
+head.color("lime")
+head.penup()
+head.direction = "stop"
+
+# Food
+food = turtle.Turtle("circle")
+food.color("red")
+food.penup()
+food.goto(0, 100)
+
+# Score
+score = 0
+pen = turtle.Turtle()
+pen.hideturtle()
+pen.penup()
+pen.color("white")
+pen.goto(0, 260)
+pen.write("Score: 0", align="center", font=("Arial", 18, "normal"))
+
+body = []
+
+def up():
+    if head.direction != "down": head.direction = "up"
+def down():
+    if head.direction != "up": head.direction = "down"
+def left():
+    if head.direction != "right": head.direction = "left"
+def right():
+    if head.direction != "left": head.direction = "right"
+
+def move():
+    x, y = head.xcor(), head.ycor()
+    if head.direction == "up": head.sety(y + 20)
+    elif head.direction == "down": head.sety(y - 20)
+    elif head.direction == "left": head.setx(x - 20)
+    elif head.direction == "right": head.setx(x + 20)
+
+def reset():
+    global score
+    time.sleep(0.8)
+    head.goto(0, 0)
+    head.direction = "stop"
+    for b in body:
+        b.goto(1000, 1000)
+    body.clear()
+    score = 0
+    pen.clear()
+    pen.write("Score: 0", align="center", font=("Arial", 18, "normal"))
+
+s.listen()
+s.onkeypress(up, "Up")
+s.onkeypress(down, "Down")
+s.onkeypress(left, "Left")
+s.onkeypress(right, "Right")
+
+while True:
+    s.update()
+
+    # Wall collision
+    if abs(head.xcor()) > 290 or abs(head.ycor()) > 290:
+        reset()
+
+    # Eat food
+    if head.distance(food) < 20:
+        food.goto(random.randint(-14, 14) * 20, random.randint(-14, 14) * 20)
+        seg = turtle.Turtle("square")
+        seg.color("green")
+        seg.penup()
+        body.append(seg)
+        score += 10
+        pen.clear()
+        pen.write(f"Score: {score}", align="center", font=("Arial", 18, "normal"))
+
+    # Move body segments
+    for i in range(len(body) - 1, 0, -1):
+        body[i].goto(body[i - 1].xcor(), body[i - 1].ycor())
+    if body:
+        body[0].goto(head.xcor(), head.ycor())
+
+    move()
+
+    # Self collision
+    for seg in body:
+        if seg.distance(head) < 20:
+            reset()
+            break
+
+    time.sleep(0.1)
